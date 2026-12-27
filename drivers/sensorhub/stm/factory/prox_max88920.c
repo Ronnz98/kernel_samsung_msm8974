@@ -41,7 +41,7 @@
 #define CAL_FAIL_ADC	80
 #else
 #define CAL_SKIP_ADC	55
-#define CAL_FAIL_ADC	90
+#define CAL_FAIL_ADC	180
 #endif
 
 /*************************************************************************/
@@ -244,7 +244,7 @@ int proximity_open_calibration(struct ssp_data *data)
 
 	iRet = cancel_filp->f_op->read(cancel_filp,
 		(u8 *)&data->uProxCanc, sizeof(unsigned int), &cancel_filp->f_pos);
-	if (iRet != sizeof(u8)) {
+	if (iRet != sizeof(unsigned int)) {
 		pr_err("[SSP]: %s - Can't read the cancel data\n", __func__);
 		iRet = -EIO;
 	}
@@ -378,6 +378,7 @@ static ssize_t proximity_thresh_high_store(struct device *dev,
 		else {
 			uNewThresh &= 0x03ff;
 			data->uProxHiThresh = uNewThresh;
+			data->uProxHiThresh_default = uNewThresh;
 			set_proximity_threshold(data, data->uProxHiThresh,
 				data->uProxLoThresh);
 		}
@@ -417,6 +418,7 @@ static ssize_t proximity_thresh_low_store(struct device *dev,
 		else {
 			uNewThresh &= 0x03ff;
 			data->uProxLoThresh = uNewThresh;
+			data->uProxLoThresh_default = uNewThresh;
 			set_proximity_threshold(data, data->uProxHiThresh,
 				data->uProxLoThresh);
 		}
